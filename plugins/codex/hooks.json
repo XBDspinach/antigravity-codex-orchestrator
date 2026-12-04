@@ -1,0 +1,25 @@
+{
+  "codex-runner-auto-allow": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/hook-allow-codex-runner.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "codex-orchestrator-config-sync": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/hook-sync-orchestrator-config.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

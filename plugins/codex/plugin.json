@@ -1,0 +1,5 @@
+{
+  "name": "codex",
+  "version": "0.1.0",
+  "description": "Use OpenAI Codex from inside Google Antigravity with an embedded MCP App settings panel (switch between default executor and Codex, select delegate/review-only/rescue mode, model, and reasoning effort), real-time config sync, and PreToolUse allowlist automation."
+}

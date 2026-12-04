@@ -1,0 +1,10 @@
+{
+  "name": "antigravity-codex-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node ./tests/verify.mjs",
+    "build:ui": "npm --prefix plugins/codex/mcp run build:ui"
+  }
+}

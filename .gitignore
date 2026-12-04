@@ -1,0 +1,7 @@
+node_modules/
+/plugins/codex/mcp/dist/
+.codex-tasks/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex 编排设置</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-primary: var(--color-background-primary, #ffffff);
+      --bg-secondary: var(--color-background-secondary, #f5f6f8);
+      --bg-tertiary: var(--color-background-tertiary, #eceef2);
+      --bg-info: var(--color-background-info, rgba(59, 130, 246, 0.12));
+      --bg-success: var(--color-background-success, rgba(16, 185, 129, 0.12));
+      --bg-danger: var(--color-background-danger, rgba(239, 68, 68, 0.12));
+      --text-primary: var(--color-text-primary, #1f2328);
+      --text-secondary: var(--color-text-secondary, #59636e);
+      --text-tertiary: var(--color-text-tertiary, #818b98);
+      --text-info: var(--color-text-info, #1d4ed8);
+      --text-success: var(--color-text-success, #047857);
+      --text-danger: var(--color-text-danger, #b91c1c);
+      --border-primary: var(--color-border-primary, rgba(127, 127, 127, 0.28));
+      --border-secondary: var(--color-border-secondary, rgba(127, 127, 127, 0.16));
+      --ring-info: var(--color-ring-info, #3b82f6);
+      --font-main: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--bg-info);
+      color: var(--text-info);
+    }
+
+    .badge.default-exec {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-tertiary);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .summary-line {
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.18s ease;
+    }
+
+    .section.muted {
+      opacity: 0.62;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .section-hint {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 360px) {
+      .card-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .option-card {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      background: var(--bg-tertiary);
+    }
+
+    .option-card.active {
+      border-color: var(--ring-info);
+      background: var(--bg-info);
+      box-shadow: 0 0 0 1px var(--ring-info);
+    }
+
+    .option-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .option-card-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .option-card.active .option-card-tag {
+      color: var(--text-info);
+    }
+
+    .option-card-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    select.control-select,
+    input.control-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    select.control-select:focus,
+    input.control-input:focus {
+      border-color: var(--ring-info);
+      box-shadow: 0 0 0 1px var(--ring-info);
+    }
+
+    .custom-model-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .custom-model-row.hidden {
+      display: none;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--ring-info);
+      background: var(--bg-info);
+      color: var(--text-info);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(0.96);
+    }
+
+    .effort-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .effort-pill {
+      appearance: none;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .effort-pill:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .effort-pill.active {
+      border-color: var(--ring-info);
+      background: var(--bg-info);
+      color: var(--text-info);
+      font-weight: 600;
+      box-shadow: 0 0 0 1px var(--ring-info);
+    }
+
+    .model-desc {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      min-height: 16px;
+    }
+
+    .footer-status {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-secondary);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-status.ok {
+      background: var(--bg-success);
+      color: var(--text-success);
+      border-color: transparent;
+    }
+
+    .footer-status.err {
+      background: var(--bg-danger);
+      color: var(--text-danger);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header-card">
+      <div class="header-top">
+        <div class="title-group">
+          <h1 class="title">Codex 编排设置</h1>
+          <span id="exec-badge" class="badge">加载中...</span>
+        </div>
+        <div class="actions">
+          <button id="btn-refresh" class="btn-ghost" type="button" title="从磁盘重新读取最新配置与模型列表">刷新</button>
+          <button id="btn-reset" class="btn-ghost" type="button" title="恢复为 Codex 全自动编码且继承默认模型">恢复默认</button>
+        </div>
+      </div>
+      <div id="summary-line" class="summary-line">正在同步本地配置与 Codex 模型目录...</div>
+    </header>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">1. 编排执行器</h2>
+        <span class="section-hint">决定子任务由谁执行</span>
+      </div>
+      <div class="card-grid-2">
+        <button id="exec-codex" class="option-card" type="button" data-executor="codex">
+          <span class="option-card-title">Codex 执行器 <span class="option-card-tag">codex</span></span>
+          <span class="option-card-desc">Antigravity 负责拆解与验收，编码/把关调度本地 Codex CLI</span>
+        </button>
+        <button id="exec-default" class="option-card" type="button" data-executor="default">
+          <span class="option-card-title">默认执行器 <span class="option-card-tag">default</span></span>
+          <span class="option-card-desc">完全使用 Antigravity 原生执行器，不自动派单给 Codex</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="section-mode" class="section">
+      <div class="section-header">
+        <h2 class="section-title">2. Codex 协作模式</h2>
+        <span id="mode-hint" class="section-hint">选择 Codex 介入编排流程的方式</span>
+      </div>
+      <div class="option-list">
+        <button class="option-card mode-btn" type="button" data-mode="delegate">
+          <span class="option-card-title">全自动编码 <span class="option-card-tag">delegate</span></span>
+          <span class="option-card-desc">Antigravity 拆 Spec 与写验收，实质编码/修复全自动派给 Codex 并打回闭环</span>
+        </button>
+        <button class="option-card mode-btn" type="button" data-mode="review-only">
+          <span class="option-card-title">仅审查把关 <span class="option-card-tag">review-only</span></span>
+          <span class="option-card-desc">由 Antigravity 默认执行器写代码，改动完成后自动交 Codex 只读交叉 Review</span>
+        </button>
+        <button class="option-card mode-btn" type="button" data-mode="rescue">
+          <span class="option-card-title">遇阻救援 <span class="option-card-tag">rescue</span></span>
+          <span class="option-card-desc">优先由 Antigravity 默认执行器推进，连续失败或疑难排障时再自动唤起 Codex</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="section-model" class="section">
+      <div class="section-header">
+        <h2 class="section-title">3. Codex 模型与推理强度</h2>
+        <span id="model-hint" class="section-hint">来自 ~/.codex/config.toml 与模型缓存</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="model-select">模型选择</label>
+        <select id="model-select" class="control-select"></select>
+        <div id="custom-model-row" class="custom-model-row hidden">
+          <input id="custom-model-input" class="control-input" type="text" placeholder="输入自定义模型 slug，例如 gpt-5.3-codex" />
+          <button id="btn-apply-custom-model" class="btn-primary" type="button">应用</button>
+        </div>
+        <div id="model-desc" class="model-desc"></div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">推理强度 (Reasoning Effort)</span>
+        <div id="effort-grid" class="effort-grid"></div>
+      </div>
+    </section>
+
+    <footer id="footer-status" class="footer-status">
+      <span id="status-text">准备就绪</span>
+      <span id="status-time"></span>
+    </footer>
+  </div>
+
+  <script type="module">
+/*__APP_BUNDLE__*/
+  </script>
+</body>
+</html>
