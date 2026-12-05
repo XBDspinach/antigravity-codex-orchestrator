@@ -7,7 +7,7 @@ Automatically dispatch work to the local Codex CLI from Antigravity's Orchestrat
 ## Features
 
 - **Four configuration-driven routes**. Choose the Antigravity default executor, automatic Codex delegation, review-only, or rescue.
-- **Native MCP App**. Open the settings panel inside the Antigravity App and save changes to the local configuration immediately.
+- **Native MCP App**. Open the settings panel inside the Antigravity App, save changes immediately, and inspect Codex 5-hour/weekly quotas, reset times, and available reset credits.
 - **Quiet config sync**. `PreInvocation` injects settings on the first invocation of a conversation and when settings change. It stays silent while the configuration is unchanged.
 - **Single-line allowlist**. `PreToolUse` auto-approves supported subcommands that point to this plugin's runner. Each command must fit on one line and omit `;`, `&`, `|`, `<`, `>`, backticks, and `$(`.
 - **Native Windows support**. Supports PowerShell home paths, paths with spaces, and the npm-installed Codex command entry point. Use `--prompt-file` to read a long prompt from disk.
@@ -89,6 +89,8 @@ There are three ways to open the panel in the Antigravity 2.0 App.
 | Codex | `rescue` | Antigravity tries first. Codex diagnoses or fixes the problem after two consecutive test or build failures, or when the root cause is difficult to isolate. |
 
 Set the model and reasoning effort independently, or let each inherit from the Codex CLI's `~/.codex/config.toml` or built-in defaults. The panel reads the local model cache without a model request. Saved changes reach the conversation at the next invocation. Resetting selects `codex` + `delegate` and restores inheritance for model and effort.
+
+The panel also displays a **Codex Quotas & Reset Credits** section at the top: it queries the local `codex app-server` read-only for 5-hour and weekly remaining percentages with reset countdowns, automatically lists available reset credits sorted by earliest expiration, and supports redeeming a credit behind an inline confirmation bar with an idempotency key.
 
 ## CLI configuration and debugging
 

@@ -12,12 +12,14 @@
       --bg-tertiary: var(--color-background-tertiary, #eceef2);
       --bg-info: var(--color-background-info, rgba(59, 130, 246, 0.12));
       --bg-success: var(--color-background-success, rgba(16, 185, 129, 0.12));
+      --bg-warning: var(--color-background-warning, rgba(245, 158, 11, 0.14));
       --bg-danger: var(--color-background-danger, rgba(239, 68, 68, 0.12));
       --text-primary: var(--color-text-primary, #1f2328);
       --text-secondary: var(--color-text-secondary, #59636e);
       --text-tertiary: var(--color-text-tertiary, #818b98);
       --text-info: var(--color-text-info, #1d4ed8);
       --text-success: var(--color-text-success, #047857);
+      --text-warning: var(--color-text-warning, #b45309);
       --text-danger: var(--color-text-danger, #b91c1c);
       --border-primary: var(--color-border-primary, rgba(127, 127, 127, 0.28));
       --border-secondary: var(--color-border-secondary, rgba(127, 127, 127, 0.16));
@@ -352,6 +354,232 @@
       color: var(--text-danger);
       border-color: transparent;
     }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .usage-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge.plan {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .badge.warn {
+      background: var(--bg-danger);
+      color: var(--text-danger);
+    }
+
+    .usage-windows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 390px) {
+      .usage-windows {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .usage-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .usage-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .usage-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .usage-pct {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .usage-used-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      margin-left: 4px;
+    }
+
+    .usage-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      overflow: hidden;
+    }
+
+    .usage-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ring-info);
+      transition: width 0.25s ease;
+    }
+
+    .usage-bar-fill.fill-warn {
+      background: var(--text-warning);
+    }
+
+    .usage-bar-fill.fill-low {
+      background: var(--text-danger);
+    }
+
+    .usage-reset-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .credits-box {
+      border-top: 1px solid var(--border-secondary);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .credits-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .credits-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .confirm-bar {
+      background: var(--bg-warning);
+      border: 1px solid var(--text-warning);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .confirm-text {
+      font-size: 12px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .confirm-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .btn-danger-outline {
+      appearance: none;
+      border: 1px solid var(--text-warning);
+      background: var(--bg-primary);
+      color: var(--text-warning);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--bg-warning);
+    }
+
+    .btn-danger-outline:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .credits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .credit-row {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .credit-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .credit-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .credit-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .credit-expiry {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .usage-msg {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .usage-msg.ok {
+      background: var(--bg-success);
+      color: var(--text-success);
+      border-color: transparent;
+    }
+
+    .usage-msg.err {
+      background: var(--bg-danger);
+      color: var(--text-danger);
+      border-color: transparent;
+    }
   </style>
 </head>
 <body>
@@ -369,6 +597,54 @@
       </div>
       <div id="summary-line" class="summary-line">正在同步本地配置与 Codex 模型目录...</div>
     </header>
+
+    <section id="section-usage" class="section">
+      <div class="section-header">
+        <div class="usage-title-row">
+          <h2 class="section-title">Codex 额度与重置卡</h2>
+          <span id="usage-plan-badge" class="badge plan hidden"></span>
+          <span id="usage-limit-badge" class="badge warn hidden">当前已触及限额</span>
+        </div>
+        <button id="btn-refresh-usage" class="btn-ghost" type="button" title="从本机 Codex CLI 实时刷新额度与重置卡">刷新额度</button>
+      </div>
+
+      <div id="usage-windows" class="usage-windows">
+        <div class="usage-card">
+          <div class="usage-card-top">
+            <span class="usage-name">5 小时限额</span>
+            <span class="usage-pct">读取中...</span>
+          </div>
+          <div class="usage-bar-track"><div class="usage-bar-fill" style="width: 0%"></div></div>
+          <div class="usage-reset-time">正在查询本地 Codex 额度...</div>
+        </div>
+        <div class="usage-card">
+          <div class="usage-card-top">
+            <span class="usage-name">周限额</span>
+            <span class="usage-pct">读取中...</span>
+          </div>
+          <div class="usage-bar-track"><div class="usage-bar-fill" style="width: 0%"></div></div>
+          <div class="usage-reset-time">正在查询本地 Codex 额度...</div>
+        </div>
+      </div>
+
+      <div class="credits-box">
+        <div class="credits-top">
+          <span id="credits-title" class="credits-title">可用重置卡</span>
+          <button id="btn-use-next-credit" class="btn-ghost hidden" type="button">使用下一张</button>
+        </div>
+
+        <div id="credit-confirm-bar" class="confirm-bar hidden">
+          <div id="credit-confirm-text" class="confirm-text"></div>
+          <div class="confirm-actions">
+            <button id="btn-confirm-cancel" class="btn-ghost" type="button">取消</button>
+            <button id="btn-confirm-redeem" class="btn-danger-outline" type="button">确认使用</button>
+          </div>
+        </div>
+
+        <div id="credits-list" class="credits-list"></div>
+        <div id="usage-msg" class="usage-msg hidden"></div>
+      </div>
+    </section>
 
     <section class="section">
       <div class="section-header">

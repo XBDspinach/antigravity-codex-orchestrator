@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,7 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema
 } from "@modelcontextprotocol/sdk/types.js";
+import { consumeCodexResetCredit, readCodexUsage } from "../scripts/lib/codex-usage.mjs";
 import {
   getEffectiveSummary,
   readCodexEnvCatalog,
@@ -173,6 +175,45 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             visibility: ["app"]
           }
         }
+      },
+      {
+        name: "get_codex_usage",
+        title: "读取 Codex 额度与重置卡",
+        description: "只读获取 Codex 当前 5 小时限额、周限额、刷新时间与可用重置卡列表。",
+        inputSchema: {
+          type: "object",
+          properties: {},
+          additionalProperties: false
+        },
+        _meta: {
+          ui: {
+            visibility: ["app"]
+          }
+        }
+      },
+      {
+        name: "consume_codex_reset_credit",
+        title: "使用 Codex 重置卡",
+        description: "消耗一张可用重置卡立即刷新额度窗口（支持指定 creditId 与幂等 idempotencyKey）。",
+        inputSchema: {
+          type: "object",
+          properties: {
+            creditId: {
+              type: ["string", "null"],
+              description: "指定要使用的重置卡 ID；省略或为 null 时自动选择下一张可用重置卡"
+            },
+            idempotencyKey: {
+              type: "string",
+              description: "单次重置请求的幂等键（推荐 UUID）"
+            }
+          },
+          additionalProperties: false
+        },
+        _meta: {
+          ui: {
+            visibility: ["app"]
+          }
+        }
       }
     ]
   };
@@ -218,6 +259,61 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           }
         ],
         structuredContent: payload
+      };
+    }
+
+    if (name === "get_codex_usage") {
+      const usage = await readCodexUsage();
+      const fetchedAt = new Date().toISOString();
+      const fiveLeft = usage.fiveHour ? `${usage.fiveHour.remainingPercent}%` : "未知";
+      const weekLeft = usage.weekly ? `${usage.weekly.remainingPercent}%` : "未知";
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Codex 额度：5小时剩余 ${fiveLeft}，周限额剩余 ${weekLeft}，可用重置卡 ${usage.resetCredits.availableCount} 张`
+          }
+        ],
+        structuredContent: {
+          usage,
+          fetchedAt
+        }
+      };
+    }
+
+    if (name === "consume_codex_reset_credit") {
+      const idempotencyKey =
+        typeof args.idempotencyKey === "string" && args.idempotencyKey.trim()
+          ? args.idempotencyKey.trim()
+          : crypto.randomUUID();
+      const creditId = typeof args.creditId === "string" && args.creditId.trim() ? args.creditId.trim() : null;
+      const res = await consumeCodexResetCredit({ creditId, idempotencyKey });
+      const outcome = String(res?.outcome || "unknown");
+      let usage = null;
+      try {
+        usage = await readCodexUsage();
+      } catch {
+        usage = null;
+      }
+      const outcomeMessages = {
+        reset: "重置卡已使用，已重置符合条件的额度窗口",
+        nothingToReset: "当前无需重置（暂无可重置的使用量，未扣减重置卡）",
+        noCredit: "当前没有可用的重置卡",
+        alreadyRedeemed: "该重置请求已处理过（幂等保护，未重复扣卡）"
+      };
+      return {
+        content: [
+          {
+            type: "text",
+            text: outcomeMessages[outcome] || `重置卡操作完成（${outcome}）`
+          }
+        ],
+        structuredContent: {
+          outcome,
+          idempotencyKey,
+          usage,
+          fetchedAt: new Date().toISOString()
+        }
       };
     }
 

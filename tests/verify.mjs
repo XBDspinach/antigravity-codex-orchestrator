@@ -97,7 +97,51 @@ delete process.env.CODEX_HOME;
   fs.mkdirSync(installed, { recursive: true });
   fs.cpSync(path.join(plugin, "scripts"), path.join(installed, "scripts"), { recursive: true });
   fs.writeFileSync(path.join(installed, "orchestrator-config.json"), JSON.stringify(DEFAULT_CONFIG));
-  return { home, installed, preload };
+
+  const usageMockFile = path.join(temp, "usage-mock.json");
+  fs.writeFileSync(usageMockFile, JSON.stringify({
+    accountId: "secret-acct-do-not-leak",
+    ordinaryUsageAllowed: true,
+    rateLimits: {
+      limitId: "codex",
+      planType: "plus",
+      primary: { usedPercent: 25, windowDurationMins: 300, resetsAt: 1800000000 },
+      secondary: { usedPercent: 40, windowDurationMins: 10080, resetsAt: 1800600000 }
+    },
+    rateLimitsByLimitId: {
+      codex: {
+        limitId: "codex",
+        planType: "plus",
+        primary: { usedPercent: 25, windowDurationMins: 300, resetsAt: 1800000000 },
+        secondary: { usedPercent: 40, windowDurationMins: 10080, resetsAt: 1800600000 }
+      }
+    },
+    rateLimitResetCredits: {
+      availableCount: 2,
+      credits: [
+        {
+          id: "c-late",
+          resetType: "codexRateLimits",
+          status: "available",
+          grantedAt: 1790000000,
+          expiresAt: 1805000000,
+          title: "Later reset card",
+          description: "Expires later"
+        },
+        {
+          id: "c-soon",
+          resetType: "codexRateLimits",
+          status: "available",
+          grantedAt: 1790000000,
+          expiresAt: 1801000000,
+          title: "Soon reset card",
+          description: "Expires sooner"
+        }
+      ]
+    }
+  }));
+
+  return { home, installed, preload, usageMockFile };
 }
 
 function runScript(fixture, script, args = [], payload) {
@@ -211,6 +255,7 @@ async function verifyMcp(fixture) {
 
   const server = spawn(process.execPath, ["--require", fixture.preload, path.join(installedMcp, "server.mjs")], {
     stdio: ["pipe", "pipe", "inherit"],
+    env: { ...process.env, CODEX_USAGE_MOCK_FILE: fixture.usageMockFile },
     timeout: 15_000,
     windowsHide: true
   });
@@ -232,7 +277,7 @@ async function verifyMcp(fixture) {
   async function call(name, args = {}) {
     const reply = await request("tools/call", { name, arguments: args });
     assert.ok(!reply.isError, JSON.stringify(reply.content));
-    assert.doesNotMatch(JSON.stringify(reply), /instructions_template|base_instructions|fixture-private/);
+    assert.doesNotMatch(JSON.stringify(reply), /instructions_template|base_instructions|fixture-private|secret-acct-do-not-leak|accountId/);
     return reply.structuredContent;
   }
 
@@ -252,7 +297,7 @@ async function verifyMcp(fixture) {
     const openTool = byName.get("open_codex_settings");
     assert.equal(openTool._meta.ui.resourceUri, uri);
     assert.deepEqual(openTool._meta["com.google.antigravity/ui"].entrypoints.map(({ type }) => type), ["aux_pane", "global"]);
-    for (const name of ["get_codex_settings", "save_codex_settings"]) {
+    for (const name of ["get_codex_settings", "save_codex_settings", "get_codex_usage", "consume_codex_reset_credit"]) {
       assert.deepEqual(byName.get(name)._meta.ui.visibility, ["app"]);
     }
 
@@ -270,6 +315,32 @@ async function verifyMcp(fixture) {
     assert.deepEqual((await call("get_codex_settings")).config, reviewConfig);
     assert.deepEqual((await call("save_codex_settings", { reset: true })).config, DEFAULT_CONFIG);
     assert.deepEqual((await call("get_codex_settings")).config, DEFAULT_CONFIG);
+
+    const usageRes = await call("get_codex_usage");
+    assert.equal(usageRes.usage.planType, "plus");
+    assert.equal(usageRes.usage.fiveHour.remainingPercent, 75);
+    assert.equal(usageRes.usage.fiveHour.resetsAt, 1800000000);
+    assert.equal(usageRes.usage.weekly.remainingPercent, 60);
+    assert.equal(usageRes.usage.weekly.resetsAt, 1800600000);
+    assert.equal(usageRes.usage.resetCredits.availableCount, 2);
+    assert.deepEqual(usageRes.usage.resetCredits.credits.map((c) => c.id), ["c-soon", "c-late"]);
+
+    const consumed = await call("consume_codex_reset_credit", {
+      creditId: "c-soon",
+      idempotencyKey: "mock-key-1"
+    });
+    assert.equal(consumed.outcome, "reset");
+    assert.equal(consumed.usage.fiveHour.remainingPercent, 100);
+    assert.equal(consumed.usage.weekly.remainingPercent, 100);
+    assert.equal(consumed.usage.resetCredits.availableCount, 1);
+    assert.deepEqual(consumed.usage.resetCredits.credits.map((c) => c.id), ["c-late"]);
+
+    const dedup = await call("consume_codex_reset_credit", {
+      creditId: "c-late",
+      idempotencyKey: "mock-key-1"
+    });
+    assert.equal(dedup.outcome, "alreadyRedeemed");
+    assert.equal(dedup.usage.resetCredits.availableCount, 1);
   } finally {
     server.stdin.end();
     assert.equal(await closed, 0, "MCP server did not exit cleanly");
