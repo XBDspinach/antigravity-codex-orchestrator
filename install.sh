@@ -61,6 +61,6 @@ fi
 npm run build:ui
 
 printf 'Installed Codex Orchestrator at %s\n' "$target"
-echo 'Restart Antigravity 2.0. Open the right auxiliary pane + menu and choose Codex 编排设置.'
+echo 'Restart Antigravity 2.0. Open the right auxiliary pane + menu and choose Codex Orchestrator.'
 echo 'Verify that the panel shows your current executor and mode, or run:'
 echo 'node "$HOME/.gemini/config/plugins/codex/scripts/codex-runner.mjs" config get --json'

@@ -59,7 +59,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1
 bash ./install.sh
 ```
 
-The script installs the plugin to `~/.gemini/config/plugins/codex`, installs MCP dependencies when missing or changed, and builds the settings panel. If the Codex CLI is missing, the script prints installation instructions and continues. Restart Antigravity, open **Codex 编排设置** (Codex Orchestrator Settings), and check the current executor and mode. You can also verify the config with `config get --json` or check the Codex CLI and sign-in status with `setup` as shown below.
+The script installs the plugin to `~/.gemini/config/plugins/codex`, installs MCP dependencies when missing or changed, and builds the settings panel. If the Codex CLI is missing, the script prints installation instructions and continues. Restart Antigravity, open **Codex Orchestrator**, and check the current executor and mode. You can also verify the config with `config get --json` or check the Codex CLI and sign-in status with `setup` as shown below.
 
 To upgrade, run the same script from the new version of the repository. The script preserves an existing `orchestrator-config.json` in the installation directory.
 
@@ -77,9 +77,11 @@ rm -r -- "$HOME/.gemini/config/plugins/codex"
 
 There are three ways to open the panel in the Antigravity 2.0 App.
 
-1. Select **Codex 编排设置** from the `+` menu in the right auxiliary pane.
-2. Open Plugins in the left sidebar and select the global **Codex 编排设置** entry.
+1. Select **Codex Orchestrator** from the `+` menu in the right auxiliary pane.
+2. Open Plugins in the left sidebar and select the global **Codex Orchestrator** entry.
 3. Ask Antigravity to call `open_codex_settings` in the conversation to open the panel beside it.
+
+The default **Auto** setting follows Antigravity’s locale and displays Chinese for Chinese locales and English otherwise. Switch anytime using **Auto / 中 / EN** at the top right. The panel’s **Reset** button keeps your language preference.
 
 | Executor | Mode | Behavior |
 | --- | --- | --- |
@@ -111,7 +113,8 @@ node "$HOME/.gemini/config/plugins/codex/scripts/codex-runner.mjs" config get --
 | `config set --executor default` | Switch to the Antigravity default executor. |
 | `config set --executor codex --mode review-only --model gpt-5.3-codex --effort medium` | Switch to read-only Codex review with an example model and reasoning effort. |
 | `config set --model default --effort default` | Inherit the model and reasoning effort from the CLI. |
-| `config reset` | Restore the plugin defaults. |
+| `config set --language auto\|zh\|en` | Follow Antigravity’s locale or select Chinese or English. |
+| `config reset` | Restore the plugin defaults, including Auto for the panel language. |
 | `task --cwd . --write --background --prompt-file .codex-tasks/task.md` | Read a prepared task file, start a writable background job, and return its ID. Omit `--write` for read-only mode. |
 | `status` / `status JOB_ID` | List jobs or check a specific background job's progress. |
 | `result JOB_ID` | Read a background job's result. |

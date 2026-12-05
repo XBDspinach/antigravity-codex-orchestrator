@@ -2,5 +2,6 @@
   "executor": "codex",
   "codexMode": "delegate",
   "model": "",
-  "effort": ""
+  "effort": "",
+  "language": "auto"
 }

@@ -59,7 +59,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1
 bash ./install.sh
 ```
 
-脚本将插件安装到 `~/.gemini/config/plugins/codex`，在依赖缺失或变更时安装 MCP 依赖，并构建设置面板。缺少 Codex CLI 时会提示安装方法，插件安装会继续。重启 Antigravity，打开 **Codex 编排设置**，确认面板显示当前执行器和模式。也可以运行下文的 `config get --json` 验证配置，或用 `setup` 检查 Codex CLI 和登录状态。
+脚本将插件安装到 `~/.gemini/config/plugins/codex`，在依赖缺失或变更时安装 MCP 依赖，并构建设置面板。缺少 Codex CLI 时会提示安装方法，插件安装会继续。重启 Antigravity，打开 **Codex Orchestrator**，确认面板显示当前执行器和模式。也可以运行下文的 `config get --json` 验证配置，或用 `setup` 检查 Codex CLI 和登录状态。
 
 升级时，在新版仓库中再次运行同一脚本。脚本保留目标目录中已有的 `orchestrator-config.json`。
 
@@ -77,9 +77,11 @@ rm -r -- "$HOME/.gemini/config/plugins/codex"
 
 在 Antigravity 2.0 App 中有三种打开方式。
 
-1. 从右侧辅助面板的 `+` 菜单选择 **Codex 编排设置**。
-2. 从左侧全局栏的插件入口选择 **Codex 编排设置**。
+1. 从右侧辅助面板的 `+` 菜单选择 **Codex Orchestrator**。
+2. 从左侧全局栏的插件入口选择 **Codex Orchestrator**。
 3. 在对话中让 Antigravity 调用 `open_codex_settings`，在当前会话旁打开面板。
+
+界面语言默认为 **Auto**，跟随 Antigravity 的语言设置。中文环境显示中文，其余环境显示英文。可在面板右上角通过 **Auto / 中 / EN** 随时切换。面板的「恢复默认」会保留语言偏好。
 
 | 执行器 | 模式 | 行为 |
 | --- | --- | --- |
@@ -111,7 +113,8 @@ node "$HOME/.gemini/config/plugins/codex/scripts/codex-runner.mjs" config get --
 | `config set --executor default` | 切换到 Antigravity 默认执行器。 |
 | `config set --executor codex --mode review-only --model gpt-5.3-codex --effort medium` | 切换到 Codex 只读审查，并指定示例模型和推理强度。 |
 | `config set --model default --effort default` | 让模型与推理强度继承 CLI 默认值。 |
-| `config reset` | 恢复插件默认配置。 |
+| `config set --language auto\|zh\|en` | 切换面板语言，可跟随 Antigravity 或固定使用中文、英文。 |
+| `config reset` | 恢复插件默认配置，面板语言恢复为 Auto。 |
 | `task --cwd . --write --background --prompt-file .codex-tasks/task.md` | 读取准备好的任务文件，后台启动可写任务，并返回任务 ID。省略 `--write` 以只读运行。 |
 | `status` / `status JOB_ID` | 列出任务或查看指定后台任务进度。 |
 | `result JOB_ID` | 查看指定后台任务结果。 |

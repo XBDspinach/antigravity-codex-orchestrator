@@ -36,18 +36,19 @@ For a workspace-scoped installation, use the absolute path to the runner under t
 | "How's the background Codex job?" | `status` |
 | "Show me Codex's result" | `result` |
 | "Stop the Codex job" | `cancel` |
-| "Switch executor / Codex mode / model" | `config [get\|set\|reset]` (or open **Codex 编排设置** UI panel) |
+| "Switch executor / Codex mode / model / panel language" | `config [get\|set\|reset]` (or open **Codex Orchestrator**) |
 
 ## How to run each
 
 - **Setup check**. Run the platform's `setup` command above. If Codex is missing, install it with `npm install -g @openai/codex`. Sign in with `codex login`.
 
 - **Orchestrator settings (UI panel or CLI)**:
-  - Graphical panel: open **Codex 编排设置** from the Antigravity side pane `+` menu or left sidebar (or call MCP tool `open_codex_settings`) to switch between **Antigravity 默认执行器** and **Codex 执行器**, pick the Codex collaboration mode (`delegate` / `review-only` / `rescue`), and choose the Codex model & reasoning effort.
+  - Open **Codex Orchestrator** from the Antigravity side pane `+` menu or left sidebar, or call MCP tool `open_codex_settings`. Choose the executor, Codex collaboration mode (`delegate` / `review-only` / `rescue`), model, and reasoning effort. Use **Auto / 中 / EN** to switch the panel language.
   - Replace `setup` in the platform command with one of these command tails.
     ```text
     config get
     config set --executor codex --mode delegate --model gpt-5.3-codex --effort high
+    config set --language en
     config reset
     ```
 

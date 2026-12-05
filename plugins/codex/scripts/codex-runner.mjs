@@ -460,7 +460,7 @@ function cmdCancel(tokens) {
 function cmdConfig(tokens) {
   const first = tokens[0] && !tokens[0].startsWith("--") ? tokens[0] : "get";
   const subTokens = tokens[0] && !tokens[0].startsWith("--") ? tokens.slice(1) : tokens;
-  const { flags } = parseFlags(subTokens, ["executor", "mode", "model", "effort"]);
+  const { flags } = parseFlags(subTokens, ["executor", "mode", "model", "effort", "language"]);
   const asJson = Boolean(flags.json);
 
   let cfg;
@@ -475,10 +475,11 @@ function cmdConfig(tokens) {
       if (flags.mode !== undefined) patch.codexMode = flags.mode;
       if (flags.model !== undefined) patch.model = flags.model;
       if (flags.effort !== undefined) patch.effort = flags.effort;
+      if (flags.language !== undefined) patch.language = flags.language;
       cfg = writeConfig(patch);
     } else {
       process.stdout.write(
-        "Usage: codex-runner.mjs config [get|set|reset] [--executor codex|default] [--mode delegate|review-only|rescue] [--model <slug|default>] [--effort <level|default>] [--json]\n"
+        "Usage: codex-runner.mjs config [get|set|reset] [--executor codex|default] [--mode delegate|review-only|rescue] [--model <slug|default>] [--effort <level|default>] [--language auto|zh|en] [--json]\n"
       );
       return 1;
     }
@@ -501,7 +502,8 @@ function cmdConfig(tokens) {
       `- Executor: ${effective.executorLabel} (\`${cfg.executor}\`)`,
       `- Codex Mode: ${effective.modeLabel} (\`${cfg.codexMode}\`)`,
       `- Model: \`${effective.effectiveModel}\`${effective.inheritsDefaultModel ? " (inherited default)" : ""}`,
-      `- Effort: \`${effective.effectiveEffort}\`${effective.inheritsDefaultEffort ? " (inherited default)" : ""}`
+      `- Effort: \`${effective.effectiveEffort}\`${effective.inheritsDefaultEffort ? " (inherited default)" : ""}`,
+      `- Language: \`${cfg.language}\``
     ].join("\n") + "\n"
   );
   return 0;

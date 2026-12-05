@@ -75,6 +75,6 @@ console.log(hash.digest("hex"));
 }
 
 Write-Host "Installed Codex Orchestrator at $target"
-Write-Host 'Restart Antigravity 2.0. Open the right auxiliary pane + menu and choose Codex 编排设置.'
+Write-Host 'Restart Antigravity 2.0. Open the right auxiliary pane + menu and choose Codex Orchestrator.'
 Write-Host 'Verify that the panel shows your current executor and mode, or run:'
 Write-Host 'node "$HOME\.gemini\config\plugins\codex\scripts\codex-runner.mjs" config get --json'

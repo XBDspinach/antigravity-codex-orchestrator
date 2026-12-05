@@ -12,12 +12,14 @@ export const CONFIG_PATH = path.join(PLUGIN_ROOT, "orchestrator-config.json");
 export const VALID_EXECUTORS = ["codex", "default"];
 export const VALID_MODES = ["delegate", "review-only", "rescue"];
 export const VALID_EFFORTS = ["", "low", "medium", "high", "xhigh", "ultra", "max"];
+export const VALID_LANGUAGES = ["auto", "zh", "en"];
 
 export const DEFAULT_CONFIG = Object.freeze({
   executor: "codex",
   codexMode: "delegate",
   model: "",
-  effort: ""
+  effort: "",
+  language: "auto"
 });
 
 const MODE_LABELS = {
@@ -35,7 +37,7 @@ const EXECUTOR_LABELS = {
  * Normalize and validate an orchestrator configuration object.
  * @param {unknown} raw
  * @param {{ strict?: boolean }} [options]
- * @returns {{ executor: string, codexMode: string, model: string, effort: string }}
+ * @returns {{ executor: string, codexMode: string, model: string, effort: string, language: string }}
  */
 export function sanitizeConfig(raw, { strict = false } = {}) {
   const input = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
@@ -87,12 +89,26 @@ export function sanitizeConfig(raw, { strict = false } = {}) {
     }
   }
 
-  return { executor, codexMode, model, effort };
+  let language = DEFAULT_CONFIG.language;
+  if (input.language !== undefined && input.language !== null) {
+    if (typeof input.language !== "string") {
+      if (strict) throw new Error("Invalid language: expected string");
+    } else {
+      const normalized = input.language.trim().toLowerCase();
+      if (VALID_LANGUAGES.includes(normalized)) {
+        language = normalized;
+      } else if (strict) {
+        throw new Error(`Invalid language: "${input.language}". Allowed: ${VALID_LANGUAGES.join(", ")}`);
+      }
+    }
+  }
+
+  return { executor, codexMode, model, effort, language };
 }
 
 /**
  * Read persisted orchestrator config from disk, falling back cleanly to defaults.
- * @returns {{ executor: string, codexMode: string, model: string, effort: string }}
+ * @returns {{ executor: string, codexMode: string, model: string, effort: string, language: string }}
  */
 export function readConfig() {
   try {

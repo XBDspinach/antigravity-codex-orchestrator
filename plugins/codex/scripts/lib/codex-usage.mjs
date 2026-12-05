@@ -179,7 +179,7 @@ export function normalizeUsageSnapshot(raw) {
         const expires = c.expiresAt === null || c.expiresAt === undefined ? NaN : Number(c.expiresAt);
         return {
           id: String(c.id ?? ""),
-          title: c.title ? String(c.title) : "重置卡",
+          title: c.title ? String(c.title) : "",
           description: c.description ? String(c.description) : "",
           status: c.status ? String(c.status) : "available",
           resetType: c.resetType ? String(c.resetType) : "codexRateLimits",

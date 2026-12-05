@@ -14,7 +14,8 @@ const reviewConfig = {
   executor: "codex",
   codexMode: "review-only",
   model: "gpt-5.3-codex",
-  effort: "medium"
+  effort: "medium",
+  language: "auto"
 };
 
 function verifyPrivacy() {
@@ -125,7 +126,6 @@ delete process.env.CODEX_HOME;
           status: "available",
           grantedAt: 1790000000,
           expiresAt: 1805000000,
-          title: "Later reset card",
           description: "Expires later"
         },
         {
@@ -144,7 +144,7 @@ delete process.env.CODEX_HOME;
   return { home, installed, preload, usageMockFile };
 }
 
-function runScript(fixture, script, args = [], payload) {
+function runScript(fixture, script, args = [], payload, expectedStatus = 0) {
   const result = spawnSync(process.execPath, ["--require", fixture.preload, path.join(fixture.installed, script), ...args], {
     encoding: "utf8",
     input: payload === undefined ? undefined : JSON.stringify(payload),
@@ -152,7 +152,7 @@ function runScript(fixture, script, args = [], payload) {
     windowsHide: true
   });
   assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr || result.stdout || script);
+  assert.equal(result.status, expectedStatus, result.stderr || result.stdout || script);
   return result.stdout;
 }
 
@@ -166,16 +166,28 @@ function setReviewConfig(fixture) {
 }
 
 function verifyConfig(fixture) {
+  assert.equal(DEFAULT_CONFIG.language, "auto");
   const initial = config(fixture, "get");
   assert.deepEqual(initial.config, DEFAULT_CONFIG);
   assert.deepEqual(initial.defaults, { model: reviewConfig.model, effort: "high" });
   assert.equal(initial.effective.inheritsDefaultModel, true);
   assert.equal(initial.effective.inheritsDefaultEffort, true);
+
+  const legacyConfig = { executor: "default", codexMode: "rescue", model: reviewConfig.model, effort: "medium" };
+  fs.writeFileSync(path.join(fixture.installed, "orchestrator-config.json"), JSON.stringify(legacyConfig));
+  assert.deepEqual(config(fixture, "get").config, { ...legacyConfig, language: "auto" });
+  config(fixture, "reset");
+
   assert.deepEqual(config(fixture, "set", "--executor", "default").config, { ...DEFAULT_CONFIG, executor: "default" });
   const updated = setReviewConfig(fixture);
   assert.deepEqual(updated.config, reviewConfig);
   assert.equal(updated.effective.effectiveEffort, "medium");
   assert.deepEqual(config(fixture, "get").config, reviewConfig);
+  for (const language of ["en", "zh", "auto"]) {
+    assert.deepEqual(config(fixture, "set", "--language", language).config, { ...reviewConfig, language });
+  }
+  assert.match(runScript(fixture, "scripts/codex-runner.mjs", ["config", "set", "--language", "fr"], undefined, 1), /Invalid language/);
+  assert.match(runScript(fixture, "scripts/codex-runner.mjs", ["config", "get"]), /- Language: `auto`/);
   assert.deepEqual(config(fixture, "reset").config, DEFAULT_CONFIG);
   console.log("3/6 Config CLI passed");
 }
@@ -221,6 +233,8 @@ function verifySyncHook(fixture) {
   assert.deepEqual(sync(2), {});
   setReviewConfig(fixture);
   assert.match(injectedMessage(sync(3)), /\[Codex 编排器实时配置\][\s\S]*codexMode=review-only[\s\S]*推理强度=medium/);
+  config(fixture, "set", "--language", "en");
+  assert.deepEqual(sync(4), {});
   config(fixture, "reset");
   console.log("5/6 PreInvocation config sync passed");
 }
@@ -243,8 +257,11 @@ async function verifyMcp(fixture) {
   const htmlFile = path.join(mcp, "dist", "app.html");
   assert.ok(fs.existsSync(htmlFile), "Build the MCP App first: npm --prefix plugins/codex/mcp install && npm run build:ui");
   const html = fs.readFileSync(htmlFile, "utf8");
-  assert.ok(html.trim(), "MCP App HTML is empty");
-  assert.doesNotMatch(html, /<(?:script\b[^>]*\s+src|link\b[^>]*\s+href)\s*=\s*["']?(?:https?:)?\/\//i);
+  assert.match(html, /<title>Codex Orchestrator<\/title>/);
+  for (const language of ["auto", "zh", "en"]) {
+    assert.ok(html.includes(`data-lang="${language}"`));
+  }
+  assert.doesNotMatch(html, /(?:\b(?:href|src)\s*=\s*|url\(\s*|@import\s+)["']?(?:https?:)?\/\//i);
 
   const installedMcp = path.join(fixture.installed, "mcp");
   fs.mkdirSync(path.join(installedMcp, "dist"), { recursive: true });
@@ -295,14 +312,21 @@ async function verifyMcp(fixture) {
     const { tools } = await request("tools/list");
     const byName = new Map(tools.map((tool) => [tool.name, tool]));
     const openTool = byName.get("open_codex_settings");
+    assert.equal(openTool.title, "Codex Orchestrator");
     assert.equal(openTool._meta.ui.resourceUri, uri);
-    assert.deepEqual(openTool._meta["com.google.antigravity/ui"].entrypoints.map(({ type }) => type), ["aux_pane", "global"]);
+    assert.deepEqual(openTool._meta["com.google.antigravity/ui"].entrypoints, [
+      { type: "aux_pane", title: "Codex Orchestrator" },
+      { type: "global", title: "Codex Orchestrator" }
+    ]);
+    assert.deepEqual(byName.get("save_codex_settings").inputSchema.properties.language.enum, ["auto", "zh", "en"]);
     for (const name of ["get_codex_settings", "save_codex_settings", "get_codex_usage", "consume_codex_reset_credit"]) {
       assert.deepEqual(byName.get(name)._meta.ui.visibility, ["app"]);
     }
 
     const { resources } = await request("resources/list");
-    assert.ok(resources.some((resource) => resource.uri === uri && resource.mimeType === mimeType));
+    const resource = resources.find((item) => item.uri === uri);
+    assert.equal(resource?.name, "Codex Orchestrator");
+    assert.equal(resource.mimeType, mimeType);
     const { contents: [app] } = await request("resources/read", { uri });
     assert.equal(app.uri, uri);
     assert.equal(app.mimeType, mimeType);
@@ -313,6 +337,10 @@ async function verifyMcp(fixture) {
     assert.equal(opened.catalog.models[0].slug, reviewConfig.model);
     assert.deepEqual((await call("save_codex_settings", reviewConfig)).config, reviewConfig);
     assert.deepEqual((await call("get_codex_settings")).config, reviewConfig);
+    assert.deepEqual((await call("save_codex_settings", { language: "en" })).config, { ...reviewConfig, language: "en" });
+    assert.deepEqual((await call("save_codex_settings", {
+      executor: "codex", codexMode: "delegate", model: "", effort: ""
+    })).config, { ...DEFAULT_CONFIG, language: "en" });
     assert.deepEqual((await call("save_codex_settings", { reset: true })).config, DEFAULT_CONFIG);
     assert.deepEqual((await call("get_codex_settings")).config, DEFAULT_CONFIG);
 
@@ -324,6 +352,7 @@ async function verifyMcp(fixture) {
     assert.equal(usageRes.usage.weekly.resetsAt, 1800600000);
     assert.equal(usageRes.usage.resetCredits.availableCount, 2);
     assert.deepEqual(usageRes.usage.resetCredits.credits.map((c) => c.id), ["c-soon", "c-late"]);
+    assert.equal(usageRes.usage.resetCredits.credits[1].title, "");
 
     const consumed = await call("consume_codex_reset_credit", {
       creditId: "c-soon",

@@ -17,12 +17,14 @@ import {
   readCodexEnvCatalog,
   readConfig,
   resetConfig,
+  VALID_LANGUAGES,
   writeConfig
 } from "../scripts/lib/orchestrator-config.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const APP_NAME = "Codex Orchestrator";
 const APP_URI = "ui://codex-settings/app.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const DIST_HTML_PATH = path.join(__dirname, "dist", "app.html");
@@ -63,8 +65,8 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
     resources: [
       {
         uri: APP_URI,
-        name: "Codex 编排设置面板",
-        description: "Antigravity 内嵌图形化配置面板，用于切换默认执行器/Codex及选择协作模式、模型与推理强度。",
+        name: APP_NAME,
+        description: "Embedded Antigravity panel for choosing an executor, Codex collaboration mode, model, reasoning effort, and display language, and checking Codex quotas.",
         mimeType: APP_MIME,
         _meta: {
           ui: {
@@ -102,9 +104,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: "open_codex_settings",
-        title: "Codex 编排设置",
+        title: APP_NAME,
         description:
-          "打开 Antigravity 内嵌图形设置面板，切换默认执行器与 Codex 执行器，并配置 Codex 协作模式（delegate/review-only/rescue）、模型与推理强度。",
+          "Open Codex Orchestrator in Antigravity to configure the executor, Codex settings, and display language, or check Codex quotas.",
         inputSchema: {
           type: "object",
           properties: {},
@@ -116,8 +118,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           },
           "com.google.antigravity/ui": {
             entrypoints: [
-              { type: "aux_pane", title: "Codex 编排设置" },
-              { type: "global", title: "Codex 编排设置" }
+              { type: "aux_pane", title: APP_NAME },
+              { type: "global", title: APP_NAME }
             ]
           }
         }
@@ -162,6 +164,11 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "string",
               enum: ["", "low", "medium", "high", "xhigh", "ultra", "max"],
               description: "推理强度，空字符串表示继承 config.toml 默认"
+            },
+            language: {
+              type: "string",
+              enum: VALID_LANGUAGES,
+              description: "UI display language: auto (follow host locale), zh, or en"
             },
             reset: {
               type: "boolean",
@@ -248,6 +255,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         if (args.codexMode !== undefined) patch.codexMode = args.codexMode;
         if (args.model !== undefined) patch.model = args.model;
         if (args.effort !== undefined) patch.effort = args.effort;
+        if (args.language !== undefined) patch.language = args.language;
         nextCfg = writeConfig(patch);
       }
       const payload = buildPayload(nextCfg);
